@@ -1,6 +1,6 @@
 /* Közös segédfüggvények: tárolás, dátumkezelés, szabad időpontok számítása. */
 (function (root) {
-  var K = { content: "hw_content_v1", bookings: "hw_bookings_v1", pin: "hw_pin_v1", consent: "hw_consent_v1" };
+  var K = { content: "hw_content_v1", bookings: "hw_bookings_v1", pin: "hw_pin_v1", consent: "hw_consent_v1", staffSession: "hw_staff_session_v1" };
 
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function read(k, def) {
@@ -18,7 +18,12 @@
   }
 
   var Store = {
-    getContent: function () { return merge(clone(root.DEFAULT_CONTENT), read(K.content, {})); },
+    getContent: function () {
+      var c = merge(clone(root.DEFAULT_CONTENT), read(K.content, {}));
+      /* Régi mentésben még a "Hollywood fodrász" helykitöltő szerepelt: cseréljük a valódi fodrászokra. */
+      if (c.staff.length === 1 && c.staff[0].name === "Hollywood fodrász") c.staff = clone(root.DEFAULT_CONTENT.staff);
+      return c;
+    },
     saveContent: function (c) { return write(K.content, c); },
     resetContent: function () { try { root.localStorage.removeItem(K.content); } catch (e) {} },
     getBookings: function () { return read(K.bookings, []); },
@@ -26,7 +31,11 @@
     getPin: function () { return read(K.pin, null); },
     savePin: function (p) { return write(K.pin, p); },
     getConsent: function () { return read(K.consent, null); },
-    saveConsent: function (c) { return write(K.consent, c); }
+    saveConsent: function (c) { return write(K.consent, c); },
+    /* Fodrász belépés (bemutató): csak azt jegyzi meg, ki van belépve. */
+    getStaffSession: function () { return read(K.staffSession, null); },
+    saveStaffSession: function (s) { return write(K.staffSession, s); },
+    clearStaffSession: function () { try { root.localStorage.removeItem(K.staffSession); } catch (e) {} }
   };
 
   function pad(n) { return (n < 10 ? "0" : "") + n; }
@@ -38,6 +47,10 @@
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
+  }
+  function initials(n) {
+    var p = String(n || "?").trim().split(/\s+/);
+    return (p[0].charAt(0) + (p.length > 1 ? p[p.length - 1].charAt(0) : "")).toUpperCase();
   }
   function uid(p) { return (p || "id") + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3); }
 
@@ -111,7 +124,7 @@
   }
 
   var API = {
-    Store: Store, pad: pad, toMin: toMin, fromMin: fromMin, dateKey: dateKey, parseKey: parseKey, esc: esc, uid: uid,
+    Store: Store, pad: pad, toMin: toMin, fromMin: fromMin, dateKey: dateKey, parseKey: parseKey, esc: esc, uid: uid, initials: initials,
     DAYS: DAYS, DAYS_SHORT: DAYS_SHORT, MONTHS: MONTHS, formatPrice: formatPrice, hoursFor: hoursFor,
     freeSlots: freeSlots, openStatus: openStatus, hashPin: hashPin, clone: clone, merge: merge
   };

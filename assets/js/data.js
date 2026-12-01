@@ -48,7 +48,8 @@ window.DEFAULT_CONTENT = {
     { id: "sv5", name: "Női hajvágás", desc: "Női hajvágás, igény szerint szárítással.", duration: 45, price: "", active: true, category: "Női" }
   ],
   staff: [
-    { id: "st1", name: "Hollywood fodrász", bio: "A név és a bemutatkozás az adminban szerkeszthető.", photo: "", active: true, timeOff: [] }
+    { id: "st1", name: "Hudácskó Dániel", bio: "", photo: "", active: true, timeOff: [] },
+    { id: "st2", name: "Nagy Pénelopé", bio: "", photo: "", active: true, timeOff: [] }
   ],
   gallery: [
     { url: "assets/img/galeria/hollywood-01.jpg", alt: "Hajvágás – Hollywood fodrászat" },

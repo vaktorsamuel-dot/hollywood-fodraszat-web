@@ -237,3 +237,36 @@ footer h3 { color: #fff; font-size: 1.15rem; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } }
 .gallery-page { padding: 28px 0 60px; } .back { font-weight: 600; text-decoration: none; }
+
+/* fodrász belépés és profil */
+body.no-bar { padding-bottom: 0; }
+.pro-page { padding: 28px 0 60px; }
+.pro-card { max-width: 620px; margin: 0 auto; background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 20px; box-shadow: 0 10px 30px rgba(11,42,91,.08); }
+.pick-list { margin: 14px 0 6px; }
+.avatar.sm { width: 40px; height: 40px; margin: 0; font-size: .9rem; flex: none; }
+.pro-head { display: flex; align-items: center; gap: 14px; }
+.pro-head .avatar { margin: 0; width: 72px; height: 72px; flex: none; }
+.pro-head p { margin: 0; }
+.pro-head h2 { font-size: clamp(1.7rem, 6vw, 2.3rem); margin: 0; }
+.pro-head h2::after { display: none; }
+.pro-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 18px 0; }
+.pro-stats div { background: #F3F7FD; border: 1px solid #D6E3F6; border-radius: 12px; padding: 12px; text-align: center; }
+.pro-stats b { display: block; font: 400 2rem var(--head); color: var(--blue); line-height: 1; }
+.pro-stats span { color: var(--muted); font-size: .85rem; }
+.tabs { display: flex; gap: 6px; background: #EEF3FA; padding: 4px; border-radius: 999px; margin-bottom: 14px; }
+.tab { flex: 1; min-height: 44px; border: 0; border-radius: 999px; background: none; font: 700 .95rem var(--body); color: var(--blue); cursor: pointer; }
+.tab.on { background: var(--blue); color: #fff; }
+.day-h { font-size: 1.1rem; margin: 18px 0 8px; color: var(--muted); }
+.appt { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border: 1px solid var(--line); border-left: 5px solid var(--red); border-radius: 12px; margin-bottom: 8px; }
+.appt.off { opacity: .55; border-left-color: var(--line); }
+.appt-time { text-align: center; min-width: 52px; }
+.appt-time b { display: block; font-size: 1.1rem; color: var(--blue); }
+.appt-time span { font-size: .8rem; color: var(--muted); }
+.appt-body { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.appt-body span { color: var(--muted); font-size: .9rem; }
+.appt-body a { font-weight: 700; font-size: .92rem; }
+.appt-note { font-style: italic; }
+.badge { flex: none; font-size: .72rem; font-weight: 700; padding: 4px 8px; border-radius: 999px; background: #E6F8EE; color: #116A3B; }
+.badge.st-lemondva, .badge.st-nem-jelent-meg { background: #FDECEE; color: #A3142A; }
+.badge.st-megjelent { background: #E7EEFB; color: var(--blue); }
+@media (min-width: 860px) { .pro-card { padding: 28px; } }

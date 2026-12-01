@@ -34,10 +34,11 @@
     var gb = $("#galBtn"); if (gb) gb.hidden = !C.gallery.length;
     $("#brandText").innerHTML = esc(b.shortName) + "<small>Fodrászat</small>";
 
-    var links = [["rolunk", C.about.title], ["szolgaltatasok", "Szolgáltatások"], ["csapat", "Csapat"]];
+    var links = [["rolunk", C.about.title], ["szolgaltatasok", "Szolgáltatások"], ["fodraszok", "Fodrászok"]];
     links.push(["kapcsolat", C.contact.title]);
     $("#nav").innerHTML = links.map(function (l) { return '<a href="#' + l[0] + '">' + esc(l[1]) + "</a>"; }).join("") +
       (C.gallery.length ? '<a href="galeria.html">Galéria</a>' : "") +
+      '<a href="fodrasz.html">Fodrász belépés</a>' +
       '<a class="btn btn-red" href="#foglalas">' + esc(C.hero.cta) + "</a>";
 
     $("#hero").innerHTML = (C.heroImage ? '<div class="hero-bg" style="background-image:url(\'' + esc(C.heroImage) + '\')"></div>' : "") + '<div class="wrap">' +
@@ -65,9 +66,9 @@
       }).join("") + "</div></div>";
 
     var staff = activeStaff();
-    $("#csapat").innerHTML = '<div class="wrap"><div class="sec-head"><h2>Csapat</h2></div><div class="grid cols-3">' + staff.map(function (s) {
-      return '<div class="card staff"><div class="avatar">' + (s.photo ? '<img src="' + esc(s.photo) + '" alt="' + esc(s.name) + '">' : esc((s.name || "?").charAt(0))) +
-        "</div><h3>" + esc(s.name) + "</h3><p>" + esc(s.bio) + '</p><button class="btn btn-blue btn-sm" data-staff="' + esc(s.id) + '">Foglalás hozzá</button></div>';
+    $("#fodraszok").innerHTML = '<div class="wrap"><div class="sec-head"><h2>Fodrászok</h2></div><div class="grid cols-3">' + staff.map(function (s) {
+      return '<div class="card staff"><div class="avatar">' + (s.photo ? '<img src="' + esc(s.photo) + '" alt="' + esc(s.name) + '">' : esc(H.initials(s.name))) +
+        "</div><h3>" + esc(s.name) + "</h3>" + (s.bio ? "<p>" + esc(s.bio) + "</p>" : '<p>Fotó és bemutatkozás hamarosan.</p>') + '<button class="btn btn-blue btn-sm" data-staff="' + esc(s.id) + '">Foglalás hozzá</button></div>';
     }).join("") + "</div></div>";
 
     var gc = $("#ajandekkartya");
@@ -86,7 +87,7 @@
       }).join("") + "</table></div></div></div>";
 
     $("#footCols").innerHTML = '<div><h3>' + esc(b.name) + "</h3><div>" + esc(b.address) + "<br>" + esc(b.phoneDisplay) + "<br>" + esc(b.email) + "</div></div>" +
-      "<div><h3>Menü</h3>" + links.map(function (l) { return '<div><a href="#' + l[0] + '">' + esc(l[1]) + "</a></div>"; }).join("") + '<div><a href="#foglalas">Időpontfoglalás</a></div></div>' +
+      "<div><h3>Menü</h3>" + links.map(function (l) { return '<div><a href="#' + l[0] + '">' + esc(l[1]) + "</a></div>"; }).join("") + '<div><a href="#foglalas">Időpontfoglalás</a></div><div><a href="fodrasz.html">Fodrász belépés</a></div></div>' +
       "<div><h3>Kövess</h3>" + (b.facebook ? '<div><a href="' + esc(b.facebook) + '" target="_blank" rel="noopener">Facebook</a></div>' : "") +
       (b.instagram ? '<div><a href="' + esc(b.instagram) + '" target="_blank" rel="noopener">Instagram</a></div>' : "") + "</div>";
     $("#copy").textContent = "© " + new Date().getFullYear() + " " + b.name + ". Minden jog fenntartva.";

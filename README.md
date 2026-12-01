@@ -4,8 +4,9 @@ Mobil-first, kék-piros weboldal online időpontfoglalással és admin felülett
 
 ## Mi van benne
 
-- `index.html`: nyilvános oldal (hero, rólunk, szolgáltatások, csapat, foglalás, kapcsolat, süti-sáv)
+- `index.html`: nyilvános oldal (hero, rólunk, szolgáltatások, fodrászok, foglalás, kapcsolat, süti-sáv)
 - `galeria.html`: külön galéria oldal nagyítással, a fejléc "Galéria" gombjáról nyílik
+- `fodrasz.html`: fodrász belépés (egyelőre jelképes, jelszóellenőrzés nélkül) és profil a saját időpontokkal
 - `admin.html`: admin (foglalások naptára, szolgáltatások, fodrászok, nyitvatartás, szövegek, színek, galéria, mentés/import)
 - `impresszum.html`, `adatvedelem.html`, `aszf.html`: jogi oldalak sablonja (a TODO mezőket a tulajdonos tölti ki)
 - `assets/js/data.js`: az alap tartalom (cím, telefon, nyitvatartás, szolgáltatások)
@@ -22,7 +23,7 @@ Admin: `/admin.html`. Első belépéskor PIN kódot kell beállítani.
 ## Mit kell még megadni (TODO)
 
 - Szolgáltatások árai (bruttó Ft) és pontos időtartamai: admin, Szolgáltatások fül. A mostani lista (hajvágás, szakáll, gyermek, női) a bolt kirakata alapján készült példa, az árak üresek.
-- Fodrászok neve, fotója, bemutatkozása (jelenleg egy "Hollywood fodrász" helykitöltő van).
+- Fodrászok fotója és bemutatkozása (a nevek megvannak: Hudácskó Dániel, Nagy Pénelopé).
 - Logó: tedd a `assets/img/` mappába, vagy töltsd fel az adminban (Elérhetőségek). Most egy egyszerű "H" jel látszik.
 - Galéria képek: csak saját vagy engedélyezett képek.
 - Jogi adatok (cégnév, székhely, adószám, tárhelyszolgáltató): admin, Elérhetőségek fül.
