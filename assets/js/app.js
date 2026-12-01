@@ -33,6 +33,7 @@
       ? '<img src="' + esc(b.logo) + '" alt="' + esc(b.name) + ' logó">'
       : '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#0B2A5B"/><text x="24" y="31" text-anchor="middle" font-family="Impact,Arial Narrow,sans-serif" font-size="22" fill="#fff">H</text><path d="M8 38h32" stroke="#D7263D" stroke-width="3" stroke-linecap="round"/></svg>';
     var gb = $("#galBtn"); if (gb) gb.hidden = !C.gallery.length;
+    var ub = $("#userBtn"); if (ub) { ub.classList.toggle("in", !!USER); ub.setAttribute("aria-label", USER ? "Profilom" : "Belépés"); }
     $("#brandText").innerHTML = esc(b.shortName) + "<small>Fodrászat</small>";
 
     var links = [["rolunk", C.about.title], ["szolgaltatasok", "Szolgáltatások"], ["fodraszok", "Fodrászok"]];
