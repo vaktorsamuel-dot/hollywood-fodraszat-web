@@ -6,7 +6,7 @@ Mobil-first, kék-piros weboldal online időpontfoglalással és admin felülett
 
 - `index.html`: nyilvános oldal (hero, rólunk, szolgáltatások, fodrászok, foglalás, kapcsolat, süti-sáv)
 - `galeria.html`: külön galéria oldal nagyítással, a fejléc "Galéria" gombjáról nyílik
-- `profil.html`: vendég belépés (egyelőre jelképes, jelszóellenőrzés nélkül) és profil a saját foglalásokkal (email vagy telefonszám alapján párosít)
+- `profil.html`: vendég belépés (egyelőre jelképes, jelszóellenőrzés nélkül) és profil: közelgő és korábbi időpontok, adatok módosítása. Foglalni csak belépve lehet (a foglalás dobozában kéri a belépést).
 - `admin.html`: admin (foglalások naptára, szolgáltatások, fodrászok, nyitvatartás, szövegek, színek, galéria, mentés/import)
 - `impresszum.html`, `adatvedelem.html`, `aszf.html`: jogi oldalak sablonja (a TODO mezőket a tulajdonos tölti ki)
 - `assets/js/data.js`: az alap tartalom (cím, telefon, nyitvatartás, szolgáltatások)

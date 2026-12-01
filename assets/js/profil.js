@@ -10,7 +10,7 @@
   $("#brandLogo").innerHTML = b.logo ? '<img src="' + esc(b.logo) + '" alt="' + esc(b.name) + ' logó">' : "";
   $("#brandText").innerHTML = esc(b.shortName) + "<small>Fodrászat</small>";
 
-  var V = { error: "", tab: "upcoming", form: { name: "", email: "", phone: "" } };
+  var V = { error: "", tab: "upcoming", form: {}, saved: false };
   function staffById(id) { return C.staff.filter(function (s) { return s.id === id; })[0]; }
   function svcNames(ids) {
     return (ids || []).map(function (id) { var s = C.services.filter(function (x) { return x.id === id; })[0]; return s ? s.name : "Törölt szolgáltatás"; }).join(" + ");
@@ -24,16 +24,7 @@
 
   /* ---------- belépés ---------- */
   function loginHtml() {
-    var f = V.form;
-    return '<div class="pro-card"><h2>Belépés</h2><p class="svc-meta">Lépj be, és lásd a foglalt időpontjaidat. Azt az emailt vagy telefonszámot add meg, amivel foglaltál.</p>' +
-      (V.error ? '<p class="err" role="alert">' + esc(V.error) + "</p>" : "") +
-      '<form id="loginForm" novalidate>' +
-      '<label class="f">Név<input class="in" name="name" autocomplete="name" value="' + esc(f.name) + '"></label>' +
-      '<label class="f">Email<input class="in" name="email" type="email" inputmode="email" autocomplete="email" value="' + esc(f.email) + '"></label>' +
-      '<label class="f">Telefonszám (nem kötelező)<input class="in" name="phone" type="tel" inputmode="tel" autocomplete="tel" value="' + esc(f.phone) + '"></label>' +
-      '<label class="f">Jelszó<input class="in" name="pw" type="password" autocomplete="current-password"></label>' +
-      '<button type="submit" class="btn btn-red" style="width:100%">Belépés</button></form>' +
-      '<div class="notice" style="margin-top:16px"><b>Bemutató belépés:</b> a jelszót most még nem ellenőrzi a rendszer, és regisztrálni sem kell. A valódi, jelszavas belépés később érkezik.</div></div>';
+    return '<div class="pro-card">' + H.Auth.formHtml(V, "Belépés", "Lépj be, hogy foglalhass, és lásd az időpontjaidat.") + "</div>";
   }
 
   /* ---------- profil ---------- */
@@ -50,9 +41,17 @@
       '<p class="svc-meta">' + esc([u.email, u.phone].filter(Boolean).join(" · ")) + "</p></div></div>" +
       '<p style="margin:18px 0"><a class="btn btn-red" style="width:100%" href="index.html#foglalas">Új időpont foglalása</a></p>' +
       '<div class="tabs" role="tablist"><button role="tab" class="tab ' + (V.tab === "upcoming" ? "on" : "") + '" data-tab="upcoming" aria-selected="' + (V.tab === "upcoming") + '">Közelgő (' + up.length + ")</button>" +
-      '<button role="tab" class="tab ' + (V.tab === "past" ? "on" : "") + '" data-tab="past" aria-selected="' + (V.tab === "past") + '">Korábbi (' + past.length + ")</button></div>";
+      '<button role="tab" class="tab ' + (V.tab === "past" ? "on" : "") + '" data-tab="past" aria-selected="' + (V.tab === "past") + '">Korábbi (' + past.length + ")</button>" +
+      '<button role="tab" class="tab ' + (V.tab === "data" ? "on" : "") + '" data-tab="data" aria-selected="' + (V.tab === "data") + '">Adataim</button></div>';
 
-    if (!list.length) {
+    if (V.tab === "data") {
+      html += (V.error ? '<p class="err" role="alert">' + esc(V.error) + "</p>" : "") + (V.saved ? '<p class="ok-msg" role="status">Elmentve.</p>' : "") +
+        '<form id="dataForm" novalidate>' +
+        '<label class="f">Név<input class="in" name="name" autocomplete="name" value="' + esc(u.name || "") + '"></label>' +
+        '<label class="f">Email<input class="in" name="email" type="email" inputmode="email" autocomplete="email" value="' + esc(u.email || "") + '"></label>' +
+        '<label class="f">Telefonszám<input class="in" name="phone" type="tel" inputmode="tel" autocomplete="tel" value="' + esc(u.phone || "") + '"></label>' +
+        '<div class="data-actions"><button type="submit" class="btn btn-blue">Adatok mentése</button><button type="button" class="btn btn-line dark" data-logout>Kijelentkezés</button></div></form>';
+    } else if (!list.length) {
       html += '<div class="empty">' + (V.tab === "upcoming" ? "Nincs közelgő időpontod. Foglalj egyet, és itt fogod látni." : "Még nincs korábbi időpontod.") + "</div>";
     } else {
       list.forEach(function (x) {
@@ -78,22 +77,29 @@
   document.addEventListener("click", function (e) {
     var t = e.target.closest("button");
     if (!t) return;
-    if (t.hasAttribute("data-tab")) { V.tab = t.getAttribute("data-tab"); render(); return; }
+    if (t.hasAttribute("data-tab")) { V.tab = t.getAttribute("data-tab"); V.error = ""; V.saved = false; render(); return; }
     if (t.hasAttribute("data-logout")) { H.Store.clearUser(); V.tab = "upcoming"; render(); window.scrollTo(0, 0); }
   });
   document.addEventListener("submit", function (e) {
-    if (e.target.id !== "loginForm") return;
-    e.preventDefault();
     var f = e.target;
-    V.form = { name: f.name.value.trim(), email: f.email.value.trim(), phone: f.phone.value.trim() };
-    if (V.form.name.length < 2) { V.error = "Add meg a neved."; return render(); }
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(V.form.email)) { V.error = "Adj meg egy érvényes email címet."; return render(); }
-    if (V.form.phone && !/^[+0-9 ()\/-]{7,}$/.test(V.form.phone)) { V.error = "Ez nem tűnik érvényes telefonszámnak."; return render(); }
-    if (!f.pw.value) { V.error = "Írd be a jelszavad."; return render(); }
-    if (!H.Store.saveUser({ name: V.form.name, email: V.form.email, phone: V.form.phone, at: new Date().toISOString() })) {
-      V.error = "A belépés nem sikerült: a böngésző nem engedi az adatok mentését (privát mód?)."; return render();
+    if (f.id === "loginForm") {
+      e.preventDefault();
+      var r = H.Auth.submit(f);
+      if (r.error) { V.error = r.error; V.form = r.form; return render(); }
+      V.error = ""; V.form = {};
+      /* Ha a foglalásból jött, menjen vissza oda. */
+      if (/[?&]vissza=foglalas/.test(location.search)) { location.href = "index.html#foglalas"; return; }
+      render(); window.scrollTo(0, 0);
     }
-    V.error = ""; render(); window.scrollTo(0, 0);
+    if (f.id === "dataForm") {
+      e.preventDefault();
+      var u = H.Store.getUser(), d = { name: f.name.value.trim(), email: f.email.value.trim(), phone: f.phone.value.trim() };
+      var err = H.Auth.validate(d);
+      if (err) { V.error = err; V.saved = false; return render(); }
+      u.name = d.name; u.email = d.email; u.phone = d.phone;
+      if (!H.Store.saveUser(u)) { V.error = "Nem sikerült menteni."; V.saved = false; return render(); }
+      V.error = ""; V.saved = true; render();
+    }
   });
   /* Ha egy másik fülön új foglalás készül, frissüljön a lista. */
   window.addEventListener("storage", render);

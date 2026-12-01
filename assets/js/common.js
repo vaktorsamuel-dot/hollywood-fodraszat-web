@@ -61,6 +61,7 @@
   }
   function isUsersBooking(u, b) {
     if (!u || !b) return false;
+    if ((u.bookingIds || []).indexOf(b.id) !== -1) return true;
     return (u.email && normEmail(u.email) === normEmail(b.email)) || (u.phone && normPhone(u.phone).length >= 8 && normPhone(u.phone) === normPhone(b.phone));
   }
   function uid(p) { return (p || "id") + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3); }
@@ -141,6 +142,39 @@
   };
   root.HW = API;
   if (typeof module !== "undefined" && module.exports) module.exports = API;
+
+  /* Vendég belépés (bemutató): közös űrlap a foglaláshoz és a profil oldalhoz. */
+  API.Auth = {
+    formHtml: function (v, title, intro) {
+      var f = v.form || {};
+      return '<h3>' + esc(title) + '</h3><p class="svc-meta">' + esc(intro) + '</p>' +
+        (v.error ? '<p class="err" role="alert">' + esc(v.error) + "</p>" : "") +
+        '<form id="loginForm" novalidate>' +
+        '<label class="f">Név<input class="in" name="name" autocomplete="name" value="' + esc(f.name || "") + '"></label>' +
+        '<label class="f">Email<input class="in" name="email" type="email" inputmode="email" autocomplete="email" value="' + esc(f.email || "") + '"></label>' +
+        '<label class="f">Telefonszám<input class="in" name="phone" type="tel" inputmode="tel" autocomplete="tel" value="' + esc(f.phone || "") + '"></label>' +
+        '<label class="f">Jelszó<input class="in" name="pw" type="password" autocomplete="current-password"></label>' +
+        '<button type="submit" class="btn btn-red" style="width:100%">Belépés</button></form>' +
+        '<div class="notice" style="margin-top:16px"><b>Bemutató belépés:</b> a jelszót most még nem ellenőrzi a rendszer, és regisztrálni sem kell. A valódi, jelszavas belépés később érkezik.</div>';
+    },
+    /* Visszaad: { user } siker esetén, vagy { error, form } hiba esetén. */
+    submit: function (form) {
+      var f = { name: form.name.value.trim(), email: form.email.value.trim(), phone: form.phone.value.trim() };
+      var err = API.Auth.validate(f);
+      if (!err && !form.pw.value) err = "Írd be a jelszavad.";
+      if (err) return { error: err, form: f };
+      var old = Store.getUser() || {};
+      var u = { name: f.name, email: f.email, phone: f.phone, bookingIds: old.bookingIds || [], at: new Date().toISOString() };
+      if (!Store.saveUser(u)) return { error: "A belépés nem sikerült: a böngésző nem engedi az adatok mentését (privát mód?).", form: f };
+      return { user: u };
+    },
+    validate: function (f) {
+      if (f.name.length < 2) return "Add meg a neved.";
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email)) return "Adj meg egy érvényes email címet.";
+      if (!/^[+0-9 ()\/-]{7,}$/.test(f.phone)) return "Adj meg egy érvényes telefonszámot.";
+      return "";
+    }
+  };
 
   /* Téma: CSS változók a tartalomból. */
   API.applyTheme = function (c) {

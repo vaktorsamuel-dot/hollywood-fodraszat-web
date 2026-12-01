@@ -13,6 +13,7 @@
     pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>',
     cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
     mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>',
+    user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
     clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>'
   };
 
@@ -33,14 +34,13 @@
       ? '<img src="' + esc(b.logo) + '" alt="' + esc(b.name) + ' logó">'
       : '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#0B2A5B"/><text x="24" y="31" text-anchor="middle" font-family="Impact,Arial Narrow,sans-serif" font-size="22" fill="#fff">H</text><path d="M8 38h32" stroke="#D7263D" stroke-width="3" stroke-linecap="round"/></svg>';
     var gb = $("#galBtn"); if (gb) gb.hidden = !C.gallery.length;
-    var ub = $("#userBtn"); if (ub) { ub.classList.toggle("in", !!USER); ub.setAttribute("aria-label", USER ? "Profilom" : "Belépés"); }
     $("#brandText").innerHTML = esc(b.shortName) + "<small>Fodrászat</small>";
 
     var links = [["rolunk", C.about.title], ["szolgaltatasok", "Szolgáltatások"], ["fodraszok", "Fodrászok"]];
     links.push(["kapcsolat", C.contact.title]);
     $("#nav").innerHTML = links.map(function (l) { return '<a href="#' + l[0] + '">' + esc(l[1]) + "</a>"; }).join("") +
       (C.gallery.length ? '<a href="galeria.html">Galéria</a>' : "") +
-      '<a href="profil.html">' + (USER ? "Profilom" : "Belépés") + '</a>' +
+      '<a href="profil.html">Profil</a>' +
       '<a class="btn btn-red" href="#foglalas">' + esc(C.hero.cta) + "</a>";
 
     $("#hero").innerHTML = (C.heroImage ? '<div class="hero-bg" style="background-image:url(\'' + esc(C.heroImage) + '\')"></div>' : "") + '<div class="wrap">' +
@@ -89,14 +89,15 @@
       }).join("") + "</table></div></div></div>";
 
     $("#footCols").innerHTML = '<div><h3>' + esc(b.name) + "</h3><div>" + esc(b.address) + "<br>" + esc(b.phoneDisplay) + "<br>" + esc(b.email) + "</div></div>" +
-      "<div><h3>Menü</h3>" + links.map(function (l) { return '<div><a href="#' + l[0] + '">' + esc(l[1]) + "</a></div>"; }).join("") + '<div><a href="#foglalas">Időpontfoglalás</a></div><div><a href="profil.html">' + (USER ? "Profilom" : "Belépés") + '</a></div></div>' +
+      "<div><h3>Menü</h3>" + links.map(function (l) { return '<div><a href="#' + l[0] + '">' + esc(l[1]) + "</a></div>"; }).join("") + '<div><a href="#foglalas">Időpontfoglalás</a></div><div><a href="profil.html">Profil</a></div></div>' +
       "<div><h3>Kövess</h3>" + (b.facebook ? '<div><a href="' + esc(b.facebook) + '" target="_blank" rel="noopener">Facebook</a></div>' : "") +
       (b.instagram ? '<div><a href="' + esc(b.instagram) + '" target="_blank" rel="noopener">Instagram</a></div>' : "") + "</div>";
     $("#copy").textContent = "© " + new Date().getFullYear() + " " + b.name + ". Minden jog fenntartva.";
 
     $("#mobileBar").innerHTML = '<a href="tel:' + esc(b.phone) + '">' + ICON.phone + "Hívás</a>" +
       '<a class="main" href="#foglalas">' + ICON.cal + "Foglalás</a>" +
-      '<a href="' + esc(mapsUrl()) + '" target="_blank" rel="noopener">' + ICON.pin + "Útvonal</a>";
+      '<a href="' + esc(mapsUrl()) + '" target="_blank" rel="noopener">' + ICON.pin + "Útvonal</a>" +
+      '<a href="profil.html">' + ICON.user + "Profil</a>";
   }
 
   function updateStatus() {
@@ -108,7 +109,7 @@
   }
 
   /* ---------- időpontfoglalás ---------- */
-  var S = { step: "svc", services: [], staff: "any", dateKey: null, time: null, slotStaff: null, daysShown: 14, error: "", booking: null, form: { name: USER ? USER.name || "" : "", phone: USER ? USER.phone || "" : "", email: USER ? USER.email || "" : "", note: "", consent: false } };
+  var S = { step: "svc", services: [], staff: "any", dateKey: null, time: null, slotStaff: null, daysShown: 14, error: "", login: { error: "", form: {} }, booking: null, form: { name: USER ? USER.name || "" : "", phone: USER ? USER.phone || "" : "", email: USER ? USER.email || "" : "", note: "", consent: false } };
 
   function order() {
     var o = ["svc"];
@@ -144,6 +145,7 @@
   function bookingHtml() {
     var o = order(), html = "", st = S.step;
     if (st === "done") return doneHtml();
+    if (!USER) return H.Auth.formHtml(S.login, "Előbb lépj be", "Az időpontfoglaláshoz be kell lépned. Utána innen folytatod a foglalást.");
     var idx = o.indexOf(st), label = (idx + 1) + " / " + o.length;
     html += stepper(st);
 
@@ -199,10 +201,10 @@
         (stf ? "<div><span>Fodrász</span><b>" + esc(stf.name) + "</b></div>" : "") +
         "<div><span>Ár</span><b>" + esc(totalPrice()) + "</b></div></div>";
       html += S.error ? '<p class="err" role="alert">' + esc(S.error) + "</p>" : "";
+      html += '<div class="summary"><div><span>Foglaló</span><b>' + esc(USER.name) + "</b></div><div><span>Email</span><b>" + esc(USER.email) + "</b></div></div>";
       html += '<form id="bookForm" novalidate>' +
-        '<label class="f">Név<input class="in" name="name" autocomplete="name" required value="' + esc(S.form.name) + '"></label>' +
-        '<label class="f">Telefonszám<input class="in" name="phone" type="tel" inputmode="tel" autocomplete="tel" required value="' + esc(S.form.phone) + '"></label>' +
-        '<label class="f">Email<input class="in" name="email" type="email" inputmode="email" autocomplete="email" required value="' + esc(S.form.email) + '"></label>' +
+        '<input type="hidden" name="name" value="' + esc(USER.name) + '"><input type="hidden" name="email" value="' + esc(USER.email) + '">' +
+        '<label class="f">Telefonszám<input class="in" name="phone" type="tel" inputmode="tel" autocomplete="tel" required value="' + esc(S.form.phone || USER.phone || "") + '"></label>' +
         '<label class="f">Megjegyzés (nem kötelező)<textarea class="in" name="note">' + esc(S.form.note) + "</textarea></label>" +
         '<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">' +
         '<label class="check"><input type="checkbox" name="consent" ' + (S.form.consent ? "checked" : "") + '><span>Elolvastam és elfogadom az <a href="adatvedelem.html" target="_blank" rel="noopener">adatkezelési tájékoztatót</a>.</span></label>' +
@@ -218,14 +220,14 @@
       '<p class="svc-meta">Foglalási kód</p><div class="code">' + esc(b.code) + "</div>" +
       '<p class="svc-meta">Lemondáshoz vagy módosításhoz hívj: <a href="tel:' + esc(C.business.phone) + '">' + esc(C.business.phoneDisplay) + "</a>.</p>" +
       '<div class="nav-row" style="flex-direction:column"><button class="btn btn-blue" data-ics>Mentés a naptárba</button><button class="btn btn-line dark" data-reset>Új foglalás</button>' +
-      '<a class="btn btn-line dark" href="profil.html">' + (USER ? "Időpontjaim a profilomban" : "Belépés, hogy lásd az időpontjaidat") + "</a></div>" +
+      '<a class="btn btn-line dark" href="profil.html">Időpontjaim a profilomban</a></div>' +
       (C.settings.demoMode ? '<div class="notice"><b>Bemutató üzemmód:</b> az időpont most csak ezen az eszközön van elmentve, a fodrász még nem látja. Az éles változatban a foglalás közös adatbázisba kerül, és emailben visszaigazolást küld.</div>' : "") +
       "</div>";
   }
 
   function renderBooking(scroll) {
     var host = $("#foglalas");
-    host.innerHTML = '<div class="wrap"><div class="sec-head"><h2>Időpontfoglalás</h2><p>Négy lépés, regisztráció nélkül.</p></div><div class="book-card" id="bookCard">' + bookingHtml() + "</div></div>";
+    host.innerHTML = '<div class="wrap"><div class="sec-head"><h2>Időpontfoglalás</h2><p>' + (USER ? "Szia " + esc(USER.name.split(" ").pop()) + "! Pár lépés, és kész." : "Lépj be, és pár lépésben foglalhatsz.") + '</p></div><div class="book-card" id="bookCard">' + bookingHtml() + "</div></div>";
     if (scroll) $("#bookCard").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
@@ -263,6 +265,9 @@
     };
     bookings.push(b);
     if (!H.Store.saveBookings(bookings)) { S.error = "A foglalást nem sikerült elmenteni. Hívj minket telefonon."; return renderBooking(); }
+    USER.phone = f.phone;
+    USER.bookingIds = (USER.bookingIds || []).concat(b.id);
+    H.Store.saveUser(USER);
     S.booking = b; S.step = "done";
     renderBooking(true);
   }
@@ -308,6 +313,14 @@
   });
   document.addEventListener("submit", function (e) {
     if (e.target.id === "bookForm") { e.preventDefault(); submitBooking(e.target); }
+    if (e.target.id === "loginForm") {
+      e.preventDefault();
+      var r = H.Auth.submit(e.target);
+      if (r.error) { S.login = { error: r.error, form: r.form }; renderBooking(); return; }
+      USER = r.user; S.login = { error: "", form: {} };
+      S.form.name = USER.name; S.form.email = USER.email; S.form.phone = USER.phone;
+      renderStatic(); renderBooking(true);
+    }
   });
 
   /* ---------- menü ---------- */
