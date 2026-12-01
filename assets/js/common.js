@@ -1,6 +1,6 @@
 /* Közös segédfüggvények: tárolás, dátumkezelés, szabad időpontok számítása. */
 (function (root) {
-  var K = { content: "hw_content_v1", bookings: "hw_bookings_v1", pin: "hw_pin_v1", consent: "hw_consent_v1", staffSession: "hw_staff_session_v1" };
+  var K = { content: "hw_content_v1", bookings: "hw_bookings_v1", pin: "hw_pin_v1", consent: "hw_consent_v1", userSession: "hw_user_session_v1" };
 
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function read(k, def) {
@@ -32,10 +32,10 @@
     savePin: function (p) { return write(K.pin, p); },
     getConsent: function () { return read(K.consent, null); },
     saveConsent: function (c) { return write(K.consent, c); },
-    /* Fodrász belépés (bemutató): csak azt jegyzi meg, ki van belépve. */
-    getStaffSession: function () { return read(K.staffSession, null); },
-    saveStaffSession: function (s) { return write(K.staffSession, s); },
-    clearStaffSession: function () { try { root.localStorage.removeItem(K.staffSession); } catch (e) {} }
+    /* Vendég belépés (bemutató): csak azt jegyzi meg, ki van belépve (név, email, telefon). */
+    getUser: function () { return read(K.userSession, null); },
+    saveUser: function (u) { return write(K.userSession, u); },
+    clearUser: function () { try { root.localStorage.removeItem(K.userSession); } catch (e) {} }
   };
 
   function pad(n) { return (n < 10 ? "0" : "") + n; }
@@ -51,6 +51,17 @@
   function initials(n) {
     var p = String(n || "?").trim().split(/\s+/);
     return (p[0].charAt(0) + (p.length > 1 ? p[p.length - 1].charAt(0) : "")).toUpperCase();
+  }
+  /* Email és telefonszám egységesítése, hogy a foglalások a belépett vendéghez párosíthatók legyenek. */
+  function normEmail(e) { return String(e || "").trim().toLowerCase(); }
+  function normPhone(p) {
+    var d = String(p || "").replace(/\D/g, "");
+    if (d.indexOf("06") === 0) d = "36" + d.slice(2);
+    return d;
+  }
+  function isUsersBooking(u, b) {
+    if (!u || !b) return false;
+    return (u.email && normEmail(u.email) === normEmail(b.email)) || (u.phone && normPhone(u.phone).length >= 8 && normPhone(u.phone) === normPhone(b.phone));
   }
   function uid(p) { return (p || "id") + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3); }
 
@@ -124,7 +135,7 @@
   }
 
   var API = {
-    Store: Store, pad: pad, toMin: toMin, fromMin: fromMin, dateKey: dateKey, parseKey: parseKey, esc: esc, uid: uid, initials: initials,
+    Store: Store, pad: pad, toMin: toMin, fromMin: fromMin, dateKey: dateKey, parseKey: parseKey, esc: esc, uid: uid, initials: initials, normEmail: normEmail, normPhone: normPhone, isUsersBooking: isUsersBooking,
     DAYS: DAYS, DAYS_SHORT: DAYS_SHORT, MONTHS: MONTHS, formatPrice: formatPrice, hoursFor: hoursFor,
     freeSlots: freeSlots, openStatus: openStatus, hashPin: hashPin, clone: clone, merge: merge
   };

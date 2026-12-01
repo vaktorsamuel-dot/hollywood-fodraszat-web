@@ -2,6 +2,7 @@
 (function () {
   var H = window.HW, esc = H.esc;
   var C = H.Store.getContent();
+  var USER = H.Store.getUser();
   H.applyTheme(C);
 
   function $(s, r) { return (r || document).querySelector(s); }
@@ -38,7 +39,7 @@
     links.push(["kapcsolat", C.contact.title]);
     $("#nav").innerHTML = links.map(function (l) { return '<a href="#' + l[0] + '">' + esc(l[1]) + "</a>"; }).join("") +
       (C.gallery.length ? '<a href="galeria.html">Galéria</a>' : "") +
-      '<a href="fodrasz.html">Fodrász belépés</a>' +
+      '<a href="profil.html">' + (USER ? "Profilom" : "Belépés") + '</a>' +
       '<a class="btn btn-red" href="#foglalas">' + esc(C.hero.cta) + "</a>";
 
     $("#hero").innerHTML = (C.heroImage ? '<div class="hero-bg" style="background-image:url(\'' + esc(C.heroImage) + '\')"></div>' : "") + '<div class="wrap">' +
@@ -87,7 +88,7 @@
       }).join("") + "</table></div></div></div>";
 
     $("#footCols").innerHTML = '<div><h3>' + esc(b.name) + "</h3><div>" + esc(b.address) + "<br>" + esc(b.phoneDisplay) + "<br>" + esc(b.email) + "</div></div>" +
-      "<div><h3>Menü</h3>" + links.map(function (l) { return '<div><a href="#' + l[0] + '">' + esc(l[1]) + "</a></div>"; }).join("") + '<div><a href="#foglalas">Időpontfoglalás</a></div><div><a href="fodrasz.html">Fodrász belépés</a></div></div>' +
+      "<div><h3>Menü</h3>" + links.map(function (l) { return '<div><a href="#' + l[0] + '">' + esc(l[1]) + "</a></div>"; }).join("") + '<div><a href="#foglalas">Időpontfoglalás</a></div><div><a href="profil.html">' + (USER ? "Profilom" : "Belépés") + '</a></div></div>' +
       "<div><h3>Kövess</h3>" + (b.facebook ? '<div><a href="' + esc(b.facebook) + '" target="_blank" rel="noopener">Facebook</a></div>' : "") +
       (b.instagram ? '<div><a href="' + esc(b.instagram) + '" target="_blank" rel="noopener">Instagram</a></div>' : "") + "</div>";
     $("#copy").textContent = "© " + new Date().getFullYear() + " " + b.name + ". Minden jog fenntartva.";
@@ -106,7 +107,7 @@
   }
 
   /* ---------- időpontfoglalás ---------- */
-  var S = { step: "svc", services: [], staff: "any", dateKey: null, time: null, slotStaff: null, daysShown: 14, error: "", booking: null, form: { name: "", phone: "", email: "", note: "", consent: false } };
+  var S = { step: "svc", services: [], staff: "any", dateKey: null, time: null, slotStaff: null, daysShown: 14, error: "", booking: null, form: { name: USER ? USER.name || "" : "", phone: USER ? USER.phone || "" : "", email: USER ? USER.email || "" : "", note: "", consent: false } };
 
   function order() {
     var o = ["svc"];
@@ -215,7 +216,8 @@
       '<p>' + esc(dayLabel(b.date)) + " " + esc(b.start) + "-kor várunk" + (stf ? " (" + esc(stf.name) + ")" : "") + ".</p>" +
       '<p class="svc-meta">Foglalási kód</p><div class="code">' + esc(b.code) + "</div>" +
       '<p class="svc-meta">Lemondáshoz vagy módosításhoz hívj: <a href="tel:' + esc(C.business.phone) + '">' + esc(C.business.phoneDisplay) + "</a>.</p>" +
-      '<div class="nav-row" style="flex-direction:column"><button class="btn btn-blue" data-ics>Mentés a naptárba</button><button class="btn btn-line dark" data-reset>Új foglalás</button></div>' +
+      '<div class="nav-row" style="flex-direction:column"><button class="btn btn-blue" data-ics>Mentés a naptárba</button><button class="btn btn-line dark" data-reset>Új foglalás</button>' +
+      '<a class="btn btn-line dark" href="profil.html">' + (USER ? "Időpontjaim a profilomban" : "Belépés, hogy lásd az időpontjaidat") + "</a></div>" +
       (C.settings.demoMode ? '<div class="notice"><b>Bemutató üzemmód:</b> az időpont most csak ezen az eszközön van elmentve, a fodrász még nem látja. Az éles változatban a foglalás közös adatbázisba kerül, és emailben visszaigazolást küld.</div>' : "") +
       "</div>";
   }
